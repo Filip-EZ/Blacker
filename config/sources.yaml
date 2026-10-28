@@ -1,5 +1,5 @@
 # Źródła promocji dla Blackera.
-# adapter: pepper | xkom-hotshot | morele-daily | komputronik | empik | jsonld | shopify | woocommerce
+# adapter: pepper | xkom-hotshot | morele-daily | komputronik | empik | mediamarkt | jsonld | shopify | woocommerce
 # tier:    aggregator | big | small   (filtr na dashboardzie)
 # Nowy mały sklep na Shopify/WooCommerce = jeden wpis z url sklepu.
 
@@ -23,6 +23,18 @@ sources:
     urls:
       - https://www.pepper.pl/rss/gor%C4%85ce
       - https://www.pepper.pl/rss/wszystkie
+      # Kanał "wszystkie" mieści 30 ofert, czyli ok. godziny wieczorem; w Black Week
+      # przy uruchomieniu co godzinę gubiłby większość. Kanały kategorii sięgają dalej wstecz.
+      # Tak też trafia więcej ofert z Allegro (sam allegro.pl blokuje boty, a API wyszukiwania
+      # wymaga zweryfikowanej aplikacji). Sprawdzone 28.10.2026.
+      - https://www.pepper.pl/rss/grupa/elektronika
+      - https://www.pepper.pl/rss/grupa/gry
+      - https://www.pepper.pl/rss/grupa/agd
+      - https://www.pepper.pl/rss/grupa/dom-i-mieszkanie
+      - https://www.pepper.pl/rss/grupa/moda
+      - https://www.pepper.pl/rss/grupa/zdrowie-i-uroda
+      - https://www.pepper.pl/rss/grupa/dla-dzieci
+      - https://www.pepper.pl/rss/grupa/sport
 
   # --- Duże sklepy ---
   # localOnly: sklep blokuje serwery GitHub Actions (403), więc zbiera go tylko
@@ -65,6 +77,16 @@ sources:
     urls:
       - https://www.empik.com/okazje/produkty
       - https://www.empik.com/black-friday
+
+  # Strony kampanii mają ceny i Omnibus w osadzonym stanie Apollo (sprawdzone 28.10.2026).
+  - id: mediamarkt
+    name: MediaMarkt
+    adapter: mediamarkt
+    tier: big
+    urls:
+      - https://mediamarkt.pl/pl/campaign/black-friday
+      - https://mediamarkt.pl/pl/campaign/ostatnie-sztuki
+      - https://mediamarkt.pl/pl/campaign/promocje
 
   # Pominięte (sprawdzone 22.10.2026), ich oferty i tak trafiają na Pepper:
   # - Media Expert: 403 dla botów.

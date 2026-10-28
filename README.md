@@ -44,7 +44,7 @@ Log: `logs/scrape-local.log`. Działa tylko, gdy komputer jest włączony i jest
 
 ## Źródła
 
-Lista w `config/sources.yaml`. Adaptery: `pepper` (RSS), `xkom-hotshot`, `jsonld` (dowolna strona produktu ze schema.org),
-`shopify`, `woocommerce`. Mały sklep na Shopify/WooCommerce dodajesz jednym wpisem z adresem sklepu.
+Lista w `config/sources.yaml`. Adaptery: `pepper` (RSS, także kanały kategorii), `xkom-hotshot`, `morele-daily`,
+`komputronik`, `empik`, `mediamarkt`, `jsonld` (dowolna strona produktu ze schema.org), `shopify`, `woocommerce`. Mały sklep na Shopify/WooCommerce dodajesz jednym wpisem z adresem sklepu.
 
 Zasady: respektujemy `robots.txt`, jedno zapytanie na kilka sekund na domenę, a sklepy blokujące boty (403) pomijamy.

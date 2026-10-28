@@ -21,10 +21,16 @@ export function extractAssignedJson<T = unknown>(html: string, marker: string): 
     } else if (c === '"') inString = true;
     else if (c === '{') depth++;
     else if (c === '}' && --depth === 0) {
+      const literal = html.slice(start, i + 1);
       try {
-        return JSON.parse(html.slice(start, i + 1)) as T;
+        return JSON.parse(literal) as T;
       } catch {
-        return undefined;
+        // Some stores serialize JS state, not JSON: `"errors":undefined`.
+        try {
+          return JSON.parse(literal.replace(/:undefined(?=[,}\]])/g, ':null')) as T;
+        } catch {
+          return undefined;
+        }
       }
     }
   }

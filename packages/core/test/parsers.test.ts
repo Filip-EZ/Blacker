@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parseEmpikList } from '../src/adapters/empik';
 import { parseJsonLdProduct } from '../src/adapters/jsonld';
 import { parseKomputronik } from '../src/adapters/komputronik';
+import { parseMediaMarkt } from '../src/adapters/mediamarkt';
 import { parseMoreleDaily } from '../src/adapters/morele';
 import { parsePepperRss } from '../src/adapters/pepper';
 import { parseShopifyProducts } from '../src/adapters/shopify';
@@ -145,5 +146,22 @@ describe('duże sklepy', () => {
     });
     expect(offers[1].title).toContain('(sprzedawca: briXani_Sklep_Stacjonarny_Wrocław)');
     expect(offers[2]).toMatchObject({ regularPrice: undefined, omnibusLow30d: undefined });
+  });
+
+  it('MediaMarkt: stan Apollo z literałem undefined, Omnibus z ceny przekreślonej LOP', () => {
+    const offers = parseMediaMarkt(fixture('mediamarkt-campaign.html'), 'https://mediamarkt.pl', 'MediaMarkt');
+    expect(offers).toHaveLength(2);
+    expect(offers[0]).toMatchObject({
+      url: 'https://mediamarkt.pl/pl/product/_piekarnik-do-zabudowy-amica-med57532ba-czarne-szklo-1498866.html',
+      shopDomain: 'mediamarkt.pl',
+      title: 'Piekarnik do zabudowy AMICA MED57532BA Czarne szkło',
+      price: 1499,
+      omnibusLow30d: 1849,
+      regularPrice: undefined,
+      inStock: true,
+      gtin: '5906006587178',
+      category: 'AGD do zabudowy',
+    });
+    expect(offers[1]).toMatchObject({ price: 3099, omnibusLow30d: undefined, category: 'AGD małe' });
   });
 });
