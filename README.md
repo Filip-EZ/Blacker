@@ -1,6 +1,6 @@
 # Blacker
 
-Bot wyłapujący najlepsze promocje w polskich sklepach w listopadzie i w Black Week.
+Bot wyłapujący najlepsze promocje na **elektronikę, zwłaszcza podzespoły komputerowe**, w polskich sklepach w listopadzie i w Black Week.
 Zbiera ceny, liczy **realny rabat** (względem ceny Omnibus z 30 dni i własnej historii, a nie ceny przekreślonej),
 a najlepszych kandydatów ocenia `claude-haiku-5-5`.
 
@@ -30,10 +30,35 @@ karta produktu z historią ceny i strona **Źródła** ze stanem adapterów.
   oraz `DASHBOARD_PASSWORD` (hasło do strony; nazwa użytkownika dowolna). Bez `DASHBOARD_PASSWORD` strona jest otwarta.
 - `ENABLE_EXPERIMENTAL_COREPACK=1` każe Vercelowi użyć wersji pnpm z `packageManager`.
 
+## Elektronika i podzespoły
+
+Każda oferta dostaje kategorię z reguł słownikowych w `packages/core/src/category.ts` (bez kosztów AI):
+najpierw podzespoły (karty graficzne, procesory, płyty główne, RAM, dyski, zasilacze, obudowy i chłodzenie),
+potem laptopy, komputery, monitory, peryferia, sieć, smartfony, TV i audio, konsole i gry, inna elektronika.
+Liczy się słowo, które w tytule pada najwcześniej („Laptop … RTX 4060” to laptop, „Zasilacz do komputera” to zasilacz).
+Oferty „Poza elektroniką” nie trafiają do bazy (`electronicsOnly` w `config/sources.yaml`), a AI może poprawić kategorię.
+Na dashboardzie filtr **Kategoria** ma pozycję „Podzespoły PC, wszystkie”, a kafelek „Podzespoły PC” prowadzi do niej.
+
+## Aktualność ofert
+
+Oferta znika z listy, gdy:
+- **wygasła na Pepper**: RSS dalej pokazuje wygasłe wątki, więc każdy przebieg otwiera do `verifyPerRun` stron wątków
+  (aktywne okazje co 2 h). Taki wątek nie wraca już na listę;
+- **zniknęła ze strony promocji sklepu** (x-kom, Morele, Komputronik, Empik, MediaMarkt pokazują pełną listę promocji);
+- **minął czas promocji** (Gorący strzał): dashboard chowa ją od razu, nie czekając na scraper;
+- **od 48 h nie ma jej w żadnym źródle** albo **cena wzrosła** i wynik spadł poniżej progu.
+
+Okazje z gwiazdką znikają tylko wtedy, gdy oferta naprawdę się skończyła (trzy pierwsze przypadki).
+Strona oferty pokazuje wtedy „Oferta nieaktualna” z powodem, a historia ceny zostaje.
+
+Ta sama wizyta na stronie wątku odczytuje temperaturę, której kanały kategorii Pepper nie podają
+(ma ją tylko kanał „gorące”). Dzięki temu świeże, gorące wątki z podzespołami stają się okazjami,
+nawet jeśli nie trafiły na ogólną listę gorących.
+
 ## Harmonogram (GitHub Actions)
 
-`.github/workflows/scrape.yml` uruchamia scraper co godzinę. W repo dodaj sekrety `DATABASE_URL` i `ANTHROPIC_API_KEY`.
-Na Black Week (23-30.11) zmień cron na `*/15 * * * *`. Repo publiczne ma nielimitowane minuty Actions.
+`.github/workflows/scrape.yml` uruchamia scraper co 15 minut (Black Week); po Black Week wróć do `7 * * * *`.
+W repo dodaj sekrety `DATABASE_URL` i `ANTHROPIC_API_KEY`. Repo publiczne ma nielimitowane minuty Actions.
 
 ## Sklepy blokujące GitHuba (zadanie lokalne)
 

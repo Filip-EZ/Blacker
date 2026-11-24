@@ -34,3 +34,13 @@ export const FLAG_LABELS: Record<string, string> = {
   'out-of-stock': 'brak w magazynie',
   'not-a-discount': 'to nie jest obniżka',
 };
+
+/** Why a deal left the list (deals.expiredReason). */
+export const EXPIRED_LABELS: Record<string, string> = {
+  gone: 'okazja wygasła w źródle (Pepper oznaczył ją jako nieaktualną albo wątek usunięto)',
+  missing: 'zniknęła ze strony promocji sklepu',
+  ended: 'minął czas trwania promocji',
+  stale: 'od 48 h nie pojawia się w żadnym źródle',
+  score: 'cena wzrosła albo okazja przestała się opłacać',
+  focus: 'to nie jest elektronika',
+};

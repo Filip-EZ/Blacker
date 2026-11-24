@@ -1,6 +1,7 @@
 # Źródła promocji dla Blackera.
 # adapter: pepper | xkom-hotshot | morele-daily | komputronik | empik | mediamarkt | jsonld | shopify | woocommerce
 # tier:    aggregator | big | small   (filtr na dashboardzie)
+# electronics: true = sklep sprzedaje głównie elektronikę, więc oferta bez rozpoznanej kategorii liczy się jako "Inna elektronika".
 # Nowy mały sklep na Shopify/WooCommerce = jeden wpis z url sklepu.
 
 settings:
@@ -13,6 +14,12 @@ settings:
   aiBatchSize: 20
   # Odstęp między zapytaniami do tej samej domeny.
   requestDelayMs: 3000
+  # Tylko elektronika: oferty, które reguły z src/category.ts (albo AI) uznają za "Poza elektroniką",
+  # nie trafiają do bazy. false = zbiera wszystko, jak wcześniej.
+  electronicsOnly: true
+  # Ile aktywnych okazji z Pepper sprawdzić na przebieg (czy wątek nie jest oznaczony jako wygasły).
+  # RSS dalej pokazuje wygasłe wątki, więc bez tego wisiałyby na stronie. 40 stron = ok. 2 min.
+  verifyPerRun: 40
 
 sources:
   # --- Agregatory ---
@@ -27,14 +34,23 @@ sources:
       # przy uruchomieniu co godzinę gubiłby większość. Kanały kategorii sięgają dalej wstecz.
       # Tak też trafia więcej ofert z Allegro (sam allegro.pl blokuje boty, a API wyszukiwania
       # wymaga zweryfikowanej aplikacji). Sprawdzone 28.10.2026.
+      # Skupienie na elektronice (24.11.2026): najpierw podzespoły, potem reszta sprzętu.
+      - https://www.pepper.pl/rss/grupa/podzespoly-komputerowe
+      - https://www.pepper.pl/rss/grupa/karty-graficzne
+      - https://www.pepper.pl/rss/grupa/procesory
+      - https://www.pepper.pl/rss/grupa/plyty-glowne
+      - https://www.pepper.pl/rss/grupa/ram
+      - https://www.pepper.pl/rss/grupa/ssd
+      - https://www.pepper.pl/rss/grupa/zasilacze
+      - https://www.pepper.pl/rss/grupa/obudowy-komputerowe
+      - https://www.pepper.pl/rss/grupa/monitory
+      - https://www.pepper.pl/rss/grupa/laptopy
+      - https://www.pepper.pl/rss/grupa/komputery-i-tablety
+      - https://www.pepper.pl/rss/grupa/akcesoria-komputerowe
+      - https://www.pepper.pl/rss/grupa/sprzet-dla-graczy
+      - https://www.pepper.pl/rss/grupa/smartfony
+      - https://www.pepper.pl/rss/grupa/tv
       - https://www.pepper.pl/rss/grupa/elektronika
-      - https://www.pepper.pl/rss/grupa/gry
-      - https://www.pepper.pl/rss/grupa/agd
-      - https://www.pepper.pl/rss/grupa/dom-i-mieszkanie
-      - https://www.pepper.pl/rss/grupa/moda
-      - https://www.pepper.pl/rss/grupa/zdrowie-i-uroda
-      - https://www.pepper.pl/rss/grupa/dla-dzieci
-      - https://www.pepper.pl/rss/grupa/sport
 
   # --- Duże sklepy ---
   # localOnly: sklep blokuje serwery GitHub Actions (403), więc zbiera go tylko
@@ -43,6 +59,7 @@ sources:
     name: x-kom
     adapter: xkom-hotshot
     tier: big
+    electronics: true
     localOnly: true
     url: https://www.x-kom.pl/goracy_strzal
 
@@ -51,6 +68,7 @@ sources:
     name: al.to
     adapter: xkom-hotshot
     tier: big
+    electronics: true
     enabled: false
     url: https://www.al.to/goracy_strzal
 
@@ -58,6 +76,7 @@ sources:
     name: Morele
     adapter: morele-daily
     tier: big
+    electronics: true
     url: https://www.morele.net/
 
   # /promotions zwraca 403, więc bierzemy okazję dnia ze strony głównej i "Hity miesiąca".
@@ -65,6 +84,7 @@ sources:
     name: Komputronik
     adapter: komputronik
     tier: big
+    electronics: true
     localOnly: true
     urls:
       - https://www.komputronik.pl/
@@ -83,6 +103,7 @@ sources:
     name: MediaMarkt
     adapter: mediamarkt
     tier: big
+    electronics: true
     urls:
       - https://mediamarkt.pl/pl/campaign/black-friday
       - https://mediamarkt.pl/pl/campaign/ostatnie-sztuki

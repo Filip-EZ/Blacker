@@ -66,6 +66,8 @@ export function parseKomputronik(html: string, origin: string, shopName: string)
 }
 
 export const komputronik: SourceAdapter = {
+  // The promo pages list every current promo, so a product missing from them has ended.
+  complete: true,
   async fetch(source, http) {
     const offers: RawOffer[] = [];
     for (const url of source.urls ?? [source.url ?? 'https://www.komputronik.pl/']) {

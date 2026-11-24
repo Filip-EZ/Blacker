@@ -11,6 +11,7 @@ const Source = z.object({
   tier: z.enum(['aggregator', 'big', 'small']),
   enabled: z.boolean().default(true),
   localOnly: z.boolean().default(false),
+  electronics: z.boolean().default(false),
   url: z.url().optional(),
   urls: z.array(z.url()).optional(),
   category: z.string().optional(),
@@ -24,6 +25,8 @@ const Config = z.object({
     aiDailyLimit: z.number().int().default(300),
     aiBatchSize: z.number().int().min(1).max(50).default(20),
     requestDelayMs: z.number().int().default(3000),
+    electronicsOnly: z.boolean().default(true),
+    verifyPerRun: z.number().int().min(0).default(40),
   }),
   sources: z.array(Source).refine((s) => new Set(s.map((x) => x.id)).size === s.length, 'id źródeł muszą być unikalne'),
 });

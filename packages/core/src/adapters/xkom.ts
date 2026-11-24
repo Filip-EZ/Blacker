@@ -49,6 +49,8 @@ export function parseXkomHotShot(html: string, origin: string, shopName: string)
 }
 
 export const xkomHotShot: SourceAdapter = {
+  // The promo pages list every current promo, so a product missing from them has ended.
+  complete: true,
   async fetch(source, http) {
     const url = source.url ?? 'https://www.x-kom.pl/goracy_strzal';
     return parseXkomHotShot(await http.text(url), new URL(url).origin, source.name);

@@ -45,6 +45,7 @@ if (dryRun) {
     'ref.': score.referencePrice ?? '',
     '°': offer.temperature ?? '',
     sklep: offer.shopName.slice(0, 14),
+    kategoria: offer.segment?.slice(0, 16) ?? '',
     tytuł: offer.title.slice(0, 50),
     flagi: score.flags.join(','),
   })));
@@ -59,7 +60,7 @@ if (dryRun) {
       realDiscountPct: score.realDiscountPct ?? null,
       temperature: offer.temperature ?? null,
       flags: score.flags,
-      category: offer.category ?? null,
+      category: offer.segment ?? null,
       inStock: offer.inStock ?? null,
     }));
     const { reviews, usage } = await reviewBatch(createAiClient(), sample);

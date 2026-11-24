@@ -42,6 +42,8 @@ export function parseEmpikList(html: string, origin: string, shopName: string): 
 }
 
 export const empik: SourceAdapter = {
+  // The promo pages list every current promo, so a product missing from them has ended.
+  complete: true,
   async fetch(source, http) {
     const offers: RawOffer[] = [];
     for (const url of source.urls ?? [source.url ?? 'https://www.empik.com/okazje/produkty']) {

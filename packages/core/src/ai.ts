@@ -5,25 +5,10 @@ import { z } from 'zod';
 import type { Settings } from './config';
 import { envValue } from './env';
 import type { Db } from './db';
+import { CATEGORIES, OUTSIDE } from './category';
 import { deals, products, shops } from './db/schema';
 
 export const AI_MODEL = 'claude-haiku-5-5';
-
-export const CATEGORIES = [
-  'Elektronika i RTV',
-  'Komputery i gaming',
-  'Telefony i akcesoria',
-  'AGD',
-  'Dom i ogród',
-  'Moda',
-  'Zabawki i LEGO',
-  'Sport i turystyka',
-  'Uroda i zdrowie',
-  'Motoryzacja',
-  'Spożywcze',
-  'Usługi i subskrypcje',
-  'Inne',
-] as const;
 
 const Review = z.object({
   id: z.number().int(),
@@ -37,10 +22,10 @@ export type AiReview = z.infer<typeof Review>;
 
 const fold = (s: string) => s.normalize('NFC').toLocaleLowerCase('pl').trim();
 
-/** Maps an off-list category (other case, stray whitespace, invented name) onto the fixed list, falling back to "Inne". */
+/** Maps an off-list category (other case, stray whitespace, invented name) onto the fixed list, falling back to "Inna elektronika". */
 export function normalizeCategory(raw: unknown): AiReview['category'] {
   const key = typeof raw === 'string' ? fold(raw) : '';
-  return CATEGORIES.find((c) => fold(c) === key) ?? 'Inne';
+  return CATEGORIES.find((c) => fold(c) === key) ?? 'Inna elektronika';
 }
 
 /** Validates reviews one by one, so a single malformed entry does not discard the whole batch. */
@@ -72,10 +57,12 @@ export interface Candidate {
   inStock: boolean | null;
 }
 
-const SYSTEM = `Oceniasz promocje z polskich sklepów internetowych w okresie Black Week.
-Dla każdej oferty zdecyduj, czy to naprawdę dobra okazja dla przeciętnego kupującego w Polsce.
+const SYSTEM = `Oceniasz promocje na elektronikę z polskich sklepów internetowych w okresie Black Week,
+przede wszystkim podzespoły komputerowe (karty graficzne, procesory, płyty główne, RAM, dyski, zasilacze, obudowy, chłodzenie).
+Dla każdej oferty zdecyduj, czy to naprawdę dobra okazja dla kupującego w Polsce.
 
 Dane o ofercie:
+- category: wstępna kategoria z reguł słownikowych; popraw ją, jeśli jest błędna.
 - price: cena teraz (PLN). referencePrice: zweryfikowana cena odniesienia (najniższa z 30 dni wg Omnibus albo naszej historii).
 - realDiscountPct: realny rabat względem referencePrice. temperature: głosy społeczności Pepper.pl (100+ dobra, 500+ bardzo gorąca).
 - flags: no-baseline (brak weryfikacji, tylko cena przekreślona sklepu), raised-before-promo (cenę podniesiono przed promocją),
@@ -87,7 +74,10 @@ Werdykty:
 - słabe: rabat pozorny lub mały, produkt niszowy albo przeciętny, cena typowa.
 - podejrzane: ryzyko oszustwa, nieznany sprzedawca z nierealną ceną, manipulacja ceną odniesienia.
 
-Bierz pod uwagę wiedzę o typowych cenach produktów, ale nie zmyślaj konkretnych liczb. Pisz zwięźle, po polsku.
+Przy podzespołach bierz pod uwagę generację i pozycję modelu (stara generacja w "promocji" to często słaba okazja),
+wariant (np. karta graficzna 8 GB czy 16 GB, procesor BOX czy tray) i typowe ceny, ale nie zmyślaj konkretnych liczb.
+Akcesoria (kable, uchwyty, ładowarki) to "Inna elektronika"; rzecz, która nie jest elektroniką, to "${OUTSIDE}".
+Pisz zwięźle, po polsku.
 Zwróć recenzję dla każdego id z wejścia.`;
 
 export function createAiClient() {
@@ -130,7 +120,7 @@ export async function loadCandidates(db: Db, settings: Settings): Promise<Candid
       realDiscountPct: deals.realDiscountPct,
       temperature: deals.temperature,
       flags: deals.flags,
-      category: products.category,
+      category: products.segment,
       inStock: deals.inStock,
     })
     .from(deals)
@@ -164,7 +154,16 @@ export async function runAiReviews(db: Db, settings: Settings, log: (msg: string
         if (!r) continue;
         await db
           .update(deals)
-          .set({ aiVerdict: r.verdict, aiCategory: r.category, aiSummary: r.summary, aiReason: r.reason, aiPrice: c.price, aiAt: now })
+          .set({
+            aiVerdict: r.verdict,
+            aiCategory: r.category,
+            aiSummary: r.summary,
+            aiReason: r.reason,
+            aiPrice: c.price,
+            aiAt: now,
+            // The keyword rules let it through, but the AI sees it is not electronics.
+            ...(settings.electronicsOnly && r.category === OUTSIDE ? { status: 'expired' as const, expiredReason: 'focus' as const } : {}),
+          })
           .where(eq(deals.id, c.id));
       }
     } catch (err) {

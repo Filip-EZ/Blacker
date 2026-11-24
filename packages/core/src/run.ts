@@ -1,12 +1,14 @@
 import { runAiReviews } from './ai';
 import { adapters } from './adapters';
+import { classifyOffer, OUTSIDE } from './category';
 import type { Settings } from './config';
 import type { Db } from './db';
 import { errorMessage } from './errors';
 import { BlockedError, createHttp } from './http';
 import { scoreOffer, type Score } from './scoring';
-import { expireStale, pruneRuns, recordRun, saveOffers } from './store';
+import { expireMissing, expireStale, pruneRuns, recordRun, saveOffers } from './store';
 import type { RawOffer, SourceConfig } from './types';
+import { verifyOffers } from './verify';
 
 export interface RunOptions {
   settings: Settings;
@@ -30,14 +32,19 @@ export async function run({ settings, sources, db, ai, log = console.log }: RunO
   await Promise.all(sources.map(async (source) => {
     const started = Date.now();
     try {
-      const offers = await adapters[source.adapter].fetch(source, http);
+      const adapter = adapters[source.adapter];
+      const offers = (await adapter.fetch(source, http)).map((o) => ({ ...o, segment: classifyOffer(o, source.electronics) }));
+      const kept = settings.electronicsOnly ? offers.filter((o) => o.segment !== OUTSIDE) : offers;
+      const skipped = offers.length > kept.length ? ` (+${offers.length - kept.length} poza elektroniką)` : '';
       if (db) {
-        const stats = await saveOffers(db, source, offers, settings);
-        log(`✓ ${source.id}: ${stats.offers} ofert, ${stats.snapshots} nowych cen, ${stats.deals} deali`);
+        const stats = await saveOffers(db, source, kept, settings);
+        // An empty page is more likely a layout change than every promo ending at once.
+        const missing = adapter.complete && offers.length ? await expireMissing(db, source.id, offers.map((o) => o.url)) : 0;
+        log(`✓ ${source.id}: ${stats.offers} ofert${skipped}, ${stats.snapshots} nowych cen, ${stats.deals} deali${missing ? `, ${missing} zniknęło ze sklepu` : ''}`);
       } else {
         // No DB means no history: scores reflect Omnibus, strikethrough prices and Pepper only.
-        dry.push(...offers.map((offer) => ({ offer, score: scoreOffer(offer) })));
-        log(`✓ ${source.id}: ${offers.length} ofert`);
+        dry.push(...kept.map((offer) => ({ offer, score: scoreOffer(offer) })));
+        log(`✓ ${source.id}: ${kept.length} ofert${skipped}`);
       }
       if (db) await recordRun(db, { sourceId: source.id, ok: true, offers: offers.length, durationMs: Date.now() - started });
     } catch (err) {
@@ -49,6 +56,8 @@ export async function run({ settings, sources, db, ai, log = console.log }: RunO
 
   if (db) {
     await expireStale(db);
+    // Before AI, so no review is spent on a deal that already ended.
+    await verifyOffers(db, sources, http, settings, log);
     await pruneRuns(db);
     if (ai) await runAiReviews(db, settings, log);
   }

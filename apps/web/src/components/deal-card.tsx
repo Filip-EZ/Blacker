@@ -39,7 +39,7 @@ export function DealCard({ deal }: { deal: DealRow }) {
       <div className="flex flex-1 flex-col gap-2 border-t border-line px-3 py-2">
         <div className="flex flex-wrap items-center gap-2">
           <Verdict verdict={deal.aiVerdict} />
-          {deal.aiCategory && <span className="text-xs text-ink-2">{deal.aiCategory}</span>}
+          {deal.category && <span className="text-xs text-ink-2">{deal.category}</span>}
           <span className="ml-auto text-xs text-muted" title="Wynik reguł 0–100">
             wynik {deal.score}
           </span>

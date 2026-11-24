@@ -4,7 +4,7 @@ import { connection } from 'next/server';
 import { PriceChart } from '@/components/price-chart';
 import { StatusButtons } from '@/components/status-buttons';
 import { Verdict } from '@/components/verdict';
-import { FLAG_LABELS, formatAgo, formatDateTime, formatPct, formatPrice } from '@/lib/format';
+import { EXPIRED_LABELS, FLAG_LABELS, formatAgo, formatDateTime, formatPct, formatPrice } from '@/lib/format';
 import { getDeal } from '@/lib/queries';
 
 export default async function DealPage({ params }: { params: Promise<{ id: string }> }) {
@@ -14,6 +14,8 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
   if (!data) notFound();
   const { deal, product, shop, history } = data;
   const now = Date.now();
+  const ended = deal.status === 'expired' || (deal.endsAt != null && deal.endsAt.getTime() < now);
+  const category = deal.aiCategory ?? product.segment;
   const points = history.map((h) => ({ t: h.fetchedAt.getTime(), price: h.price, omnibus: h.omnibusLow30d, inStock: h.inStock }));
 
   return (
@@ -21,6 +23,14 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
       <Link href="/" className="text-sm text-ink-2 hover:text-ink">
         ← Wszystkie okazje
       </Link>
+
+      {ended && (
+        <p role="status" className="rounded-xl border border-line bg-wash px-4 py-3 text-sm">
+          <span className="font-semibold">Oferta nieaktualna</span>
+          {deal.status === 'expired' && deal.expiredReason && EXPIRED_LABELS[deal.expiredReason] ? <>: {EXPIRED_LABELS[deal.expiredReason]}.</> : '.'}{' '}
+          <span className="text-ink-2">Nie ma jej już na liście okazji; historia ceny zostaje poniżej.</span>
+        </p>
+      )}
 
       <section className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-4 sm:flex-row sm:p-6">
         <div className="grid size-40 shrink-0 place-items-center self-center overflow-hidden rounded-lg bg-wash sm:self-start">
@@ -46,7 +56,7 @@ export default async function DealPage({ params }: { params: Promise<{ id: strin
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Verdict verdict={deal.aiVerdict} />
-            {deal.aiCategory && <span className="text-sm text-ink-2">{deal.aiCategory}</span>}
+            {category && <span className="text-sm text-ink-2">{category}</span>}
             <span className="text-sm text-muted">wynik {deal.score}/100</span>
             {deal.temperature != null && <span className="text-sm text-muted">{deal.temperature}° na Pepper</span>}
           </div>

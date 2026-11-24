@@ -17,6 +17,14 @@ export const products = pgTable('products', {
   url: text().notNull().unique(),
   title: text().notNull(),
   category: text(),
+  /** Electronics category from the keyword rules (src/category.ts); the AI may refine it per deal. */
+  segment: text(),
+  /** Last known Pepper temperature; most feeds leave it out, so it is kept between runs. */
+  temperature: integer(),
+  /** Last time the offer's own page was opened (Pepper thread: still running? temperature?). */
+  checkedAt: timestamp({ withTimezone: true }),
+  /** The source confirmed the offer ended (Pepper "wygasła", thread removed); it never becomes a deal again. */
+  goneAt: timestamp({ withTimezone: true }),
   gtin: text(),
   image: text(),
   firstSeen: createdAt(),
@@ -39,6 +47,13 @@ export const priceSnapshots = pgTable(
 );
 
 export type DealStatus = 'new' | 'starred' | 'hidden' | 'expired';
+/**
+ * Why a deal expired. gone = the source confirmed it ended (Pepper "wygasła", page removed) and it
+ * never comes back; missing = no longer on the shop's promo page; ended = promo end time passed;
+ * stale = not seen in any feed for 48 h; score = price went up or the score fell below the minimum;
+ * focus = outside electronics.
+ */
+export type ExpiredReason = 'gone' | 'missing' | 'ended' | 'stale' | 'score' | 'focus';
 export type AiVerdict = 'super' | 'ok' | 'słabe' | 'podejrzane';
 
 /** One row per product: the current deal for it, updated as the price moves. */
@@ -56,6 +71,7 @@ export const deals = pgTable(
     inStock: boolean(),
     endsAt: timestamp({ withTimezone: true }),
     status: text().$type<DealStatus>().notNull().default('new'),
+    expiredReason: text().$type<ExpiredReason>(),
     /** When the current price was first seen as a deal; reset on price change. */
     detectedAt: createdAt(),
     updatedAt: createdAt(),

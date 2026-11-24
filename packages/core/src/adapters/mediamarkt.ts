@@ -54,6 +54,8 @@ export function parseMediaMarkt(html: string, origin: string, shopName: string):
 }
 
 export const mediaMarkt: SourceAdapter = {
+  // The promo pages list every current promo, so a product missing from them has ended.
+  complete: true,
   async fetch(source, http) {
     const offers: RawOffer[] = [];
     for (const url of source.urls ?? [source.url ?? 'https://mediamarkt.pl/pl/campaign/black-friday']) {

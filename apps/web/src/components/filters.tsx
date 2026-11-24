@@ -1,11 +1,13 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { DEFAULTS, MIN_DISCOUNTS, PERIODS, SORTS, TIERS, VERDICTS, VIEWS, type DealFilters } from '@/lib/filters';
+import { DEFAULTS, MIN_DISCOUNTS, PC_PARTS_FILTER, PERIODS, SORTS, TIERS, VERDICTS, VIEWS, type DealFilters } from '@/lib/filters';
 
 interface Props {
   filters: DealFilters;
   categories: { name: string; n: number }[];
+  /** Active deals in all PC part categories together. */
+  pcParts: number;
   shops: { name: string; n: number }[];
 }
 
@@ -18,10 +20,10 @@ function toUrl(form: HTMLFormElement) {
 }
 
 /** One row of filters above the list. The URL is the state, so a filtered view can be bookmarked. */
-export function Filters({ filters, categories, shops }: Props) {
+export function Filters({ filters, categories, pcParts, shops }: Props) {
   const router = useRouter();
-  const all = (label: string, list: { name: string; n: number }[]) =>
-    Object.fromEntries([['', label], ...list.map((x) => [x.name, `${x.name} (${x.n})`])]);
+  const all = (label: string, list: { name: string; n: number }[], extra: [string, string][] = []) =>
+    Object.fromEntries([['', label], ...extra, ...list.map((x) => [x.name, `${x.name} (${x.n})`])]);
 
   return (
     <form
@@ -35,7 +37,12 @@ export function Filters({ filters, categories, shops }: Props) {
       className="flex flex-wrap items-end gap-3"
     >
       <Select name="okres" label="Okres" value={filters.period} options={PERIODS} />
-      <Select name="kategoria" label="Kategoria (AI)" value={filters.category ?? ''} options={all('Wszystkie', categories)} />
+      <Select
+        name="kategoria"
+        label="Kategoria"
+        value={filters.category ?? ''}
+        options={all('Cała elektronika', categories, [[PC_PARTS_FILTER, `Podzespoły PC, wszystkie (${pcParts})`]])}
+      />
       <Select name="sklep" label="Sklep" value={filters.shop ?? ''} options={all('Wszystkie', shops)} />
       <Select name="typ" label="Typ sklepu" value={filters.tier} options={TIERS} />
       <Select

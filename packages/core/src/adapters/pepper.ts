@@ -1,6 +1,7 @@
 import * as cheerio from 'cheerio';
+import { HttpError } from '../http';
 import { parsePrice } from '../price';
-import type { RawOffer, SourceAdapter } from '../types';
+import type { OfferCheck, RawOffer, SourceAdapter } from '../types';
 
 /**
  * Pepper.pl RSS. Each item is a community-posted deal:
@@ -40,11 +41,37 @@ export function parsePepperRss(xml: string): RawOffer[] {
   return offers;
 }
 
+/**
+ * A thread page tells what the RSS does not: whether the deal still runs (the thread's own
+ * container gets thread--expired, and RSS feeds keep listing expired threads) and the temperature,
+ * which only the "gorące" feed puts in titles. Related threads lower on the page are ignored.
+ */
+export function parsePepperThread(html: string): OfferCheck {
+  const start = html.search(/<div id="thread_details_\d+"/);
+  if (start < 0) return { status: 'unknown' };
+  const own = html.slice(start, start + 20_000);
+  const classes = own.match(/^<div id="thread_details_\d+" class="([^"]*)"/)?.[1] ?? '';
+  const temp = own.match(/class="cept-vote-temp[^"]*"[^>]*>\s*<span[^>]*>\s*(-?\d+)°/)?.[1];
+  return {
+    status: classes.split(/\s+/).includes('thread--expired') ? 'expired' : 'active',
+    temperature: temp != null ? Number(temp) : undefined,
+  };
+}
+
 export const pepper: SourceAdapter = {
   async fetch(source, http) {
     const urls = source.urls ?? [source.url ?? 'https://www.pepper.pl/rss/hot'];
     const all = (await Promise.all(urls.map(async (u) => parsePepperRss(await http.text(u, { accept: 'application/rss+xml,text/xml' }))))).flat();
     // The same thread can appear in several feeds (hot + nowe).
     return [...new Map(all.map((o) => [o.url, o])).values()];
+  },
+  async checkOffer(url, http) {
+    try {
+      return parsePepperThread(await http.text(url));
+    } catch (err) {
+      // A deleted thread is gone for good.
+      if (err instanceof HttpError && (err.status === 404 || err.status === 410)) return { status: 'expired' };
+      throw err;
+    }
   },
 };

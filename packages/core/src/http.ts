@@ -5,6 +5,15 @@ export const USER_AGENT =
 
 export class BlockedError extends Error {}
 
+export class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    url: string,
+  ) {
+    super(`HTTP ${status} for ${url}`);
+  }
+}
+
 interface Options {
   /** Minimum gap between requests to the same host. */
   delayMs?: number;
@@ -47,7 +56,7 @@ export function createHttp({ delayMs = 3000, timeoutMs = 20000 }: Options = {}):
         throw new BlockedError(`${res.status} from ${u.host} (antybot/limit) - pomijam`);
       }
       if (res.status >= 500 && attempt === 0) continue;
-      throw new Error(`HTTP ${res.status} for ${url}`);
+      throw new HttpError(res.status, url);
     }
   }
 

@@ -1,8 +1,9 @@
+import Link from 'next/link';
 import { connection } from 'next/server';
 import { AutoRefresh } from '@/components/auto-refresh';
 import { DealCard } from '@/components/deal-card';
 import { Filters } from '@/components/filters';
-import { parseFilters } from '@/lib/filters';
+import { parseFilters, PC_PARTS_FILTER } from '@/lib/filters';
 import { formatAgo, formatCount } from '@/lib/format';
 import { filterOptions, listDeals, summary } from '@/lib/queries';
 
@@ -18,8 +19,9 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
     <div className="space-y-6">
       {live && <AutoRefresh seconds={60} />}
 
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Podsumowanie">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-5" aria-label="Podsumowanie">
         <Tile label="Aktywne okazje" value={formatCount(stats.active)} />
+        <Tile label="Podzespoły PC" value={formatCount(stats.pcParts)} href={`/?kategoria=${PC_PARTS_FILTER}`} />
         <Tile label="„Super” według AI" value={formatCount(stats.superCount)} />
         <Tile label="Nowe w 24 h" value={formatCount(stats.newToday)} />
         <Tile
@@ -29,7 +31,7 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
         />
       </section>
 
-      <Filters filters={filters} categories={options.categories} shops={options.shops} />
+      <Filters filters={filters} categories={options.categories} pcParts={options.pcParts} shops={options.shops} />
 
       <div className="flex items-baseline justify-between">
         <h1 className="text-base font-semibold">
@@ -56,9 +58,9 @@ export default async function DealsPage({ searchParams }: { searchParams: Promis
   );
 }
 
-function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
-  return (
-    <div className="rounded-xl border border-line bg-surface px-4 py-3">
+function Tile({ label, value, hint, href }: { label: string; value: string; hint?: string; href?: string }) {
+  const body = (
+    <>
       <p className="text-xs text-ink-2">{label}</p>
       <p className="mt-1 text-2xl font-semibold">{value}</p>
       {hint && (
@@ -69,6 +71,14 @@ function Tile({ label, value, hint }: { label: string; value: string; hint?: str
           {hint}
         </p>
       )}
-    </div>
+    </>
+  );
+  const box = 'rounded-xl border border-line bg-surface px-4 py-3';
+  return href ? (
+    <Link href={href} className={`${box} hover:bg-wash`}>
+      {body}
+    </Link>
+  ) : (
+    <div className={box}>{body}</div>
   );
 }

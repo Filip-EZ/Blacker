@@ -6,6 +6,8 @@ export const PERIODS = { all: 'Cały czas', '24h': 'Ostatnie 24 h', live: 'LIVE 
 export const VERDICTS = { all: 'Wszystkie', super: 'Tylko „super”', good: '„Super” i „ok”', clean: 'Bez podejrzanych' } as const;
 export const TIERS = { all: 'Wszystkie', big: 'Duże sklepy', aggregator: 'Pepper', small: 'Małe sklepy' } as const;
 export const MIN_DISCOUNTS = [0, 10, 20, 30, 50] as const;
+/** Category filter value for all PC components at once. */
+export const PC_PARTS_FILTER = 'podzespoly';
 
 export interface DealFilters {
   view: keyof typeof VIEWS;

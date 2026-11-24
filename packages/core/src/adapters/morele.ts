@@ -41,6 +41,8 @@ export function parseMoreleDaily(html: string, shopName: string): RawOffer[] {
 }
 
 export const moreleDaily: SourceAdapter = {
+  // The promo pages list every current promo, so a product missing from them has ended.
+  complete: true,
   async fetch(source, http) {
     return parseMoreleDaily(await http.text(source.url ?? 'https://www.morele.net/'), source.name);
   },

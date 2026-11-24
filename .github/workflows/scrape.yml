@@ -2,9 +2,9 @@ name: scrape
 
 on:
   schedule:
-    # Teraz: co godzinę (zbieranie historii cen przed Black Week).
-    # Na Black Week (23-30.11) zmień na: '*/15 * * * *'
-    - cron: '7 * * * *'
+    # Black Week (23-30.11): co 15 minut, żeby wygasłe okazje szybko znikały ze strony.
+    # Po Black Week wróć do: '7 * * * *'
+    - cron: '*/15 * * * *'
   workflow_dispatch:
     inputs:
       source:

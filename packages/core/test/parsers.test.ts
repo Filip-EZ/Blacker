@@ -5,7 +5,7 @@ import { parseJsonLdProduct } from '../src/adapters/jsonld';
 import { parseKomputronik } from '../src/adapters/komputronik';
 import { parseMediaMarkt } from '../src/adapters/mediamarkt';
 import { parseMoreleDaily } from '../src/adapters/morele';
-import { parsePepperRss } from '../src/adapters/pepper';
+import { parsePepperRss, parsePepperThread } from '../src/adapters/pepper';
 import { parseShopifyProducts } from '../src/adapters/shopify';
 import { parseWooProducts } from '../src/adapters/woocommerce';
 import { parseXkomHotShot } from '../src/adapters/xkom';
@@ -163,5 +163,15 @@ describe('duże sklepy', () => {
       category: 'AGD do zabudowy',
     });
     expect(offers[1]).toMatchObject({ price: 3099, omnibusLow30d: undefined, category: 'AGD małe' });
+  });
+});
+
+describe('parsePepperThread', () => {
+  it('rozpoznaje wygasły wątek po klasie jego własnego kontenera i czyta temperaturę', () => {
+    expect(parsePepperThread(fixture('pepper-thread-expired.html'))).toEqual({ status: 'expired', temperature: 79 });
+    expect(parsePepperThread(fixture('pepper-thread-active.html'))).toEqual({ status: 'active', temperature: 264 });
+  });
+  it('bez kontenera wątku nie zgaduje', () => {
+    expect(parsePepperThread('<html><body>captcha</body></html>')).toEqual({ status: 'unknown' });
   });
 });
