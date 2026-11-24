@@ -24,6 +24,7 @@ export function parsePepperRss(xml: string): RawOffer[] {
 
     const tempMatch = rawTitle.match(/^(-?\d+)°\s*-\s*/);
     const shopName = merchant.attr('name')?.trim() || 'Pepper.pl';
+    const posted = new Date(item.children('pubDate').text().trim());
 
     offers.push({
       url,
@@ -35,6 +36,7 @@ export function parsePepperRss(xml: string): RawOffer[] {
       temperature: tempMatch ? Number(tempMatch[1]) : undefined,
       category: item.children('category').text().trim() || undefined,
       image: item.children('media\\:content').attr('url'),
+      postedAt: Number.isNaN(posted.getTime()) ? undefined : posted,
     });
   });
 

@@ -1,4 +1,4 @@
-import { boolean, doublePrecision, index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, doublePrecision, index, integer, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 
 const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow();
 
@@ -19,6 +19,8 @@ export const products = pgTable('products', {
   category: text(),
   /** Electronics category from the keyword rules (src/category.ts); the AI may refine it per deal. */
   segment: text(),
+  /** When the source posted it (Pepper pubDate); null for shops. */
+  postedAt: timestamp({ withTimezone: true }),
   /** Last known Pepper temperature; most feeds leave it out, so it is kept between runs. */
   temperature: integer(),
   /** Last time the offer's own page was opened (Pepper thread: still running? temperature?). */
@@ -96,3 +98,19 @@ export const sourceRuns = pgTable('source_runs', {
   startedAt: createdAt(),
   durationMs: integer(),
 });
+
+export type AlertKind = 'hot' | 'discount' | 'super';
+
+/** Push notifications already sent: one row per product and kind, so nothing is sent twice. */
+export const alerts = pgTable(
+  'alerts',
+  {
+    id: serial().primaryKey(),
+    productId: integer().notNull().references(() => products.id),
+    kind: text().$type<AlertKind>().notNull(),
+    /** Price in the last alert; a further drop sends a new one. */
+    price: doublePrecision().notNull(),
+    sentAt: createdAt(),
+  },
+  (t) => [uniqueIndex('alerts_product_kind').on(t.productId, t.kind)],
+);

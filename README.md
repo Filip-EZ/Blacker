@@ -55,10 +55,28 @@ Ta sama wizyta na stronie wątku odczytuje temperaturę, której kanały kategor
 (ma ją tylko kanał „gorące”). Dzięki temu świeże, gorące wątki z podzespołami stają się okazjami,
 nawet jeśli nie trafiły na ogólną listę gorących.
 
+## Alerty push (ntfy)
+
+Na telefon przez darmową aplikację [ntfy](https://ntfy.sh) (Android/iOS, bez konta): subskrybujesz temat
+z `NTFY_TOPIC` (długi i losowy, bo kto go zna, ten czyta alerty). Alert przychodzi, gdy:
+- **gorący podzespół**: wątek Pepper z podzespołem ma 100°+ albo 50°+ w pierwszej godzinie od publikacji
+  (liczy się data z RSS, nie moment, w którym bot go zobaczył);
+- **rabat na podzespół** w sklepie: realnie 20%+ względem Omnibus / naszej historii (z ostrzeżeniem przy możliwym błędzie cenowym);
+- **AI oceniło okazję jako „super”** (cała elektronika).
+
+Każda oferta dostaje dany alert raz; ponownie tylko po kolejnym spadku ceny o 3%+. Progi są w `config/sources.yaml` (`alerts`).
+`pnpm scrape --test-alert` wysyła powiadomienie testowe.
+
 ## Harmonogram (GitHub Actions)
 
-`.github/workflows/scrape.yml` uruchamia scraper co 15 minut (Black Week); po Black Week wróć do `7 * * * *`.
-W repo dodaj sekrety `DATABASE_URL` i `ANTHROPIC_API_KEY`. Repo publiczne ma nielimitowane minuty Actions.
+Na Black Week działa `.github/workflows/watch.yml`: pętla (`pnpm scrape --loop`), która co 2 minuty czyta najnowsze
+wątki Pepper (`fastUrls`), odświeża temperaturę młodych wątków z podzespołami i wysyła alerty, a co 15 minut robi pełny
+przebieg wszystkich źródeł z weryfikacją i AI. Jedna zmiana trwa ok. 5,5 h i na końcu sama uruchamia następną;
+harmonogram co 2 h tylko wznawia łańcuch, gdyby się przerwał. Pierwszy raz uruchom ją ręcznie: Actions → watch → Run workflow.
+Zatrzymanie: Actions → watch → Disable workflow.
+
+`.github/workflows/scrape.yml` ma teraz tylko ręczne uruchamianie. Po Black Week wyłącz `watch.yml` i przywróć w nim `cron: '7 * * * *'`.
+Sekrety w repo: `DATABASE_URL`, `ANTHROPIC_API_KEY` i `NTFY_TOPIC`. Repo publiczne ma nielimitowane minuty Actions.
 
 ## Sklepy blokujące GitHuba (zadanie lokalne)
 

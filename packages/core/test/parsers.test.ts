@@ -44,6 +44,7 @@ describe('Pepper RSS', () => {
     const tiguan = offers.find((o) => o.title.startsWith('Volkswagen Tiguan'))!;
     expect(tiguan).toMatchObject({ temperature: 215, shopName: 'OTOMOTO', price: 119900, category: 'Motoryzacja', shopDomain: 'pepper.pl' });
     expect(tiguan.url).toMatch(/^https:\/\/www\.pepper\.pl\/promocje\//);
+    expect(tiguan.postedAt?.toISOString()).toBe('2026-10-20T16:45:16.000Z');
   });
   it('every offer has a positive price and a title without the temperature prefix', () => {
     for (const o of offers) {

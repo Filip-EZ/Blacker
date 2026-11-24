@@ -1,10 +1,11 @@
 name: scrape
 
+# Na Black Week zbiera workflow watch.yml (pętla z alertami, pełny przebieg co 15 min),
+# więc tu nie ma harmonogramu: równoległe przebiegi dublowałyby pracę i ocenę AI.
+# Po Black Week wyłącz watch.yml i przywróć:
+#   schedule:
+#     - cron: '7 * * * *'
 on:
-  schedule:
-    # Black Week (23-30.11): co 15 minut, żeby wygasłe okazje szybko znikały ze strony.
-    # Po Black Week wróć do: '7 * * * *'
-    - cron: '*/15 * * * *'
   workflow_dispatch:
     inputs:
       source:

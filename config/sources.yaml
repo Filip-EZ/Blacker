@@ -21,12 +21,39 @@ settings:
   # RSS dalej pokazuje wygasłe wątki, więc bez tego wisiałyby na stronie. 40 stron = ok. 2 min.
   verifyPerRun: 40
 
+  # Alerty push przez ntfy (temat w sekrecie NTFY_TOPIC). Każda oferta raz; ponownie, gdy cena spadnie o 3%+.
+  alerts:
+    # Gorący podzespół: wątek Pepper z tyloma stopniami...
+    hotTemperature: 100
+    # ...albo z tyloma, zanim minie fastMinutes od pojawienia się (szybko się nagrzewa).
+    fastTemperature: 50
+    fastMinutes: 60
+    # Tylko wątki widziane pierwszy raz w ciągu tylu godzin.
+    maxAgeHours: 12
+    # Podzespół w sklepie z takim realnym rabatem (względem Omnibus / naszej historii).
+    minDiscountPct: 20
+    # Werdykt AI "super" (cała elektronika).
+    aiSuper: true
+    maxPerCycle: 8
+
+  # Tryb pętli (pnpm scrape --loop, workflow watch.yml).
+  loop:
+    fastEverySeconds: 120
+    fullEveryMinutes: 15
+    trackPerCycle: 12
+    trackEveryMinutes: 5
+
 sources:
   # --- Agregatory ---
   - id: pepper-hot
     name: Pepper.pl
     adapter: pepper
     tier: aggregator
+    # Co 2 minuty w pętli: każdy nowy wątek pojawia się najpierw w "wszystkie" (ok. 30 min wstecz w szczycie).
+    fastUrls:
+      - https://www.pepper.pl/rss/wszystkie
+      - https://www.pepper.pl/rss/grupa/podzespoly-komputerowe
+      - https://www.pepper.pl/rss/gor%C4%85ce
     urls:
       - https://www.pepper.pl/rss/gor%C4%85ce
       - https://www.pepper.pl/rss/wszystkie

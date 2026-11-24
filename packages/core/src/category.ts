@@ -50,7 +50,8 @@ const RULES: [Category, RegExp][] = [
   rule('Procesory', String.raw`procesor|ryzen|threadripper|core ultra|intel core|core i[3579](?![\p{N}])|[ri][3579]-\d{3,5}|xeon|athlon|pentium|celeron`),
   rule('Płyty główne', String.raw`płyt[ay] główn|motherboard|[abhxz][3-9]\d0[a-z]?(?![\p{L}\p{N}])`),
   rule('Pamięć RAM', String.raw`pamięć ram|pamięci ram|ram ddr|ddr[345](?![\p{N}])|so-?dimm|ram(?![\p{L}])`),
-  rule('Dyski SSD i HDD', String.raw`dysk|ssd|hdd|nvme|m\.2(?![\p{N}])`),
+  // A disk enclosure is a disk accessory, not a PC case.
+  rule('Dyski SSD i HDD', String.raw`obudow\p{L}* (?:\p{L}+ ){0,2}(?:dysk|ssd|hdd|m\.2|nvme)|dysk|ssd|hdd|nvme|m\.2(?![\p{N}])`),
   rule('Zasilacze', String.raw`zasilacz|psu(?![\p{L}])`),
   rule('Obudowy i chłodzenie', String.raw`obudow|chłodzeni|cooler|wentylator|chłodnic|aio(?![\p{L}])|pasta termo|termopad`),
   rule('Peryferia', String.raw`klawiatur|mysz|podkładk|kamer[ay] internetow|webcam|drukark|skaner|pendrive|kart[ay] pamięci|micro ?sd|stacja dokując|hub usb|tablet graficzn|mikrofon|fotel gaming|biurko gaming`),

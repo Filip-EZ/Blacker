@@ -1,0 +1,59 @@
+name: watch
+
+# Pętla na Black Week: szybki cykl co 2 min (nowe wątki Pepper, temperatura młodych wątków
+# z podzespołami, alerty ntfy), pełny przebieg wszystkich źródeł z AI co 15 min.
+# Jedna zmiana trwa ok. 5,5 h; na końcu uruchamia następną. Harmonogram poniżej tylko
+# wznawia łańcuch, gdyby się przerwał (GitHub i tak odpala go nieregularnie).
+# Zatrzymanie: wyłącz workflow w zakładce Actions (Disable workflow) albo anuluj bieżący przebieg.
+
+on:
+  schedule:
+    - cron: '23 */2 * * *'
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: 'Ile minut ma trwać zmiana'
+        required: false
+        default: '330'
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - run: echo "STARTED=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Watch
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          [ -n "$NTFY_TOPIC" ] || echo "::warning title=Sekrety::NTFY_TOPIC jest pusty, alerty nie wyjdą"
+          pnpm scrape --loop --minutes=${{ inputs.minutes || '330' }}
+      # Następna zmiana, ale tylko po pełnej (min. 30 min), żeby błąd na starcie nie zapętlił
+      # uruchomień, i nie po ręcznym anulowaniu.
+      - name: Next shift
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ $(( $(date +%s) - STARTED )) -ge 1800 ]; then
+            gh workflow run watch.yml --ref "${{ github.ref_name }}"
+          else
+            echo "::warning title=Watch::Zmiana trwała krócej niż 30 min, nie uruchamiam następnej."
+          fi

@@ -14,6 +14,7 @@ const Source = z.object({
   electronics: z.boolean().default(false),
   url: z.url().optional(),
   urls: z.array(z.url()).optional(),
+  fastUrls: z.array(z.url()).optional(),
   category: z.string().optional(),
   limit: z.number().int().positive().optional(),
 });
@@ -27,6 +28,34 @@ const Config = z.object({
     requestDelayMs: z.number().int().default(3000),
     electronicsOnly: z.boolean().default(true),
     verifyPerRun: z.number().int().min(0).default(40),
+    alerts: z
+      .object({
+        /** Pepper temperature that makes a PC part thread hot... */
+        hotTemperature: z.number().default(100),
+        /** ...or this much while it is younger than fastMinutes (it heats up fast). */
+        fastTemperature: z.number().default(50),
+        fastMinutes: z.number().default(60),
+        /** Only threads first seen this recently; older ones were either alerted or missed for good. */
+        maxAgeHours: z.number().default(12),
+        /** Verified real discount on a PC part in a shop. */
+        minDiscountPct: z.number().default(20),
+        aiSuper: z.boolean().default(true),
+        /** Cap per cycle, so a backlog does not ring the phone 30 times in a row. */
+        maxPerCycle: z.number().int().default(8),
+      })
+      .prefault({}),
+    loop: z
+      .object({
+        /** Quick cycle: newest Pepper threads (fastUrls) and temperatures of young PC part threads. */
+        fastEverySeconds: z.number().int().default(120),
+        /** Full scrape of all sources, verification and AI. */
+        fullEveryMinutes: z.number().int().default(15),
+        /** Thread pages checked per quick cycle. */
+        trackPerCycle: z.number().int().default(12),
+        /** A young PC part thread's temperature is read again after this long. */
+        trackEveryMinutes: z.number().int().default(5),
+      })
+      .prefault({}),
   }),
   sources: z.array(Source).refine((s) => new Set(s.map((x) => x.id)).size === s.length, 'id źródeł muszą być unikalne'),
 });

@@ -20,6 +20,8 @@ describe('classifyOffer', () => {
     ['G4M3R HERO 2.0 R7-7800X3D/32GB/1TB/RTX 5060', 'Komputery PC'],
     ['Procesor AMD Ryzen 7 8700G z grafiką Radeon 780M', 'Procesory'],
     ['Router TP-LINK Archer AX23', 'Sieć'],
+    ['UGREEN Obudowa na dysk HDD/SSD 2,5" SATA III', 'Dyski SSD i HDD'],
+    ['Obudowa komputerowa Lian Li Lancool 206', 'Obudowy i chłodzenie'],
     ['Gra planszowa Piatnik 80 Days', 'Poza elektroniką'],
     ['Odkurzacz bezprzewodowy Dyson V15', 'Poza elektroniką'],
   ])('%s -> %s', (title, expected) => expect(classifyOffer({ title })).toBe(expected));

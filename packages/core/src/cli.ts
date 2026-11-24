@@ -2,9 +2,12 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { config as loadEnv } from 'dotenv';
 import { createAiClient, reviewBatch } from './ai';
+import { alertMessage, sendNtfy } from './alerts';
 import { loadConfig } from './config';
 import { createDb } from './db';
+import { envValue } from './env';
 import { errorMessage } from './errors';
+import { loop } from './loop';
 import { run } from './run';
 
 const root = (p: string) => fileURLToPath(new URL(`../../../${p}`, import.meta.url));
@@ -17,6 +20,10 @@ const { values } = parseArgs({
     'no-ai': { type: 'boolean', default: false },
     'ai-dry': { type: 'boolean', default: false },
     top: { type: 'string', default: '15' },
+    // Watch mode for one GitHub Actions shift: quick cycles every 2 min, full runs every 15.
+    loop: { type: 'boolean', default: false },
+    minutes: { type: 'string', default: '330' },
+    'test-alert': { type: 'boolean', default: false },
     config: { type: 'string', default: root('config/sources.yaml') },
   },
 });
@@ -28,6 +35,33 @@ const sources = all.filter((s) => (wanted ? wanted.includes(s.id) : s.enabled &&
 if (wanted) {
   const unknown = wanted.filter((w) => !all.some((s) => s.id === w));
   if (unknown.length) throw new Error(`Nieznane źródła: ${unknown.join(', ')}`);
+}
+
+if (values['test-alert']) {
+  const topic = envValue('NTFY_TOPIC');
+  if (!topic) throw new Error('NTFY_TOPIC nie jest ustawiony.');
+  await sendNtfy(alertMessage({
+    productId: 0,
+    kind: 'hot',
+    title: 'Test alertu Blacker: tak będzie wyglądać gorący podzespół',
+    url: 'https://www.pepper.pl/grupa/podzespoly-komputerowe',
+    shop: 'Pepper.pl',
+    category: 'Karty graficzne',
+    price: 1999,
+    temperature: 120,
+    ageMinutes: 25,
+    realDiscountPct: null,
+    referencePrice: null,
+    flags: [],
+    aiSummary: null,
+  }, topic));
+  console.log('Wysłano alert testowy.');
+  process.exit(0);
+}
+
+if (values.loop) {
+  await loop({ settings, sources, db: createDb(), minutes: Number(values.minutes) });
+  process.exit(0);
 }
 
 const dryRun = values['dry-run'] || values['ai-dry'];

@@ -1,4 +1,5 @@
 import { runAiReviews } from './ai';
+import { sendAlerts } from './alerts';
 import { adapters } from './adapters';
 import { classifyOffer, OUTSIDE } from './category';
 import type { Settings } from './config';
@@ -7,7 +8,7 @@ import { errorMessage } from './errors';
 import { BlockedError, createHttp } from './http';
 import { scoreOffer, type Score } from './scoring';
 import { expireMissing, expireStale, pruneRuns, recordRun, saveOffers } from './store';
-import type { RawOffer, SourceConfig } from './types';
+import type { Http, RawOffer, SourceConfig } from './types';
 import { verifyOffers } from './verify';
 
 export interface RunOptions {
@@ -17,6 +18,8 @@ export interface RunOptions {
   db: Db | null;
   ai: boolean;
   log?: (msg: string) => void;
+  /** Shared by the loop, so the per-host rate limit and robots.txt cache span all cycles. */
+  http?: Http;
 }
 
 export interface DryResult {
@@ -24,8 +27,7 @@ export interface DryResult {
   score: Score;
 }
 
-export async function run({ settings, sources, db, ai, log = console.log }: RunOptions): Promise<DryResult[]> {
-  const http = createHttp({ delayMs: settings.requestDelayMs });
+export async function run({ settings, sources, db, ai, log = console.log, http = createHttp({ delayMs: settings.requestDelayMs }) }: RunOptions): Promise<DryResult[]> {
   const dry: DryResult[] = [];
 
   // Sources hit different hosts, so they run in parallel; the per-host rate limit lives in http.
@@ -33,8 +35,7 @@ export async function run({ settings, sources, db, ai, log = console.log }: RunO
     const started = Date.now();
     try {
       const adapter = adapters[source.adapter];
-      const offers = (await adapter.fetch(source, http)).map((o) => ({ ...o, segment: classifyOffer(o, source.electronics) }));
-      const kept = settings.electronicsOnly ? offers.filter((o) => o.segment !== OUTSIDE) : offers;
+      const { offers, kept } = await fetchClassified(source, http, settings);
       const skipped = offers.length > kept.length ? ` (+${offers.length - kept.length} poza elektroniką)` : '';
       if (db) {
         const stats = await saveOffers(db, source, kept, settings);
@@ -60,6 +61,13 @@ export async function run({ settings, sources, db, ai, log = console.log }: RunO
     await verifyOffers(db, sources, http, settings, log);
     await pruneRuns(db);
     if (ai) await runAiReviews(db, settings, log);
+    await sendAlerts(db, settings, log);
   }
   return dry.sort((a, b) => b.score.score - a.score.score);
+}
+
+/** Fetches a source and tags each offer with its electronics category; kept = what goes to the database. */
+export async function fetchClassified(source: SourceConfig, http: Http, settings: Settings) {
+  const offers = (await adapters[source.adapter].fetch(source, http)).map((o) => ({ ...o, segment: classifyOffer(o, source.electronics) }));
+  return { offers, kept: settings.electronicsOnly ? offers.filter((o) => o.segment !== OUTSIDE) : offers };
 }

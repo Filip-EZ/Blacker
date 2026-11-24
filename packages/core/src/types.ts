@@ -19,6 +19,8 @@ export interface RawOffer {
   category?: string;
   /** Pepper.pl temperature (community votes), when the offer comes from Pepper. */
   temperature?: number;
+  /** When the offer was posted (Pepper thread pubDate); a feed can list threads days old. */
+  postedAt?: Date;
   /** Flash promos (e.g. x-kom Gorący strzał) end at a known time. */
   endsAt?: Date;
   /** Electronics category, filled in by run() from src/category.ts. */
@@ -38,6 +40,8 @@ export interface SourceConfig {
   electronics: boolean;
   url?: string;
   urls?: string[];
+  /** Feeds polled every couple of minutes in loop mode, for alerts (newest threads first). */
+  fastUrls?: string[];
   category?: string;
   /** Max items per run for catalog-style adapters (Shopify, Woo). */
   limit?: number;

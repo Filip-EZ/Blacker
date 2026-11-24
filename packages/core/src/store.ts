@@ -50,6 +50,7 @@ export async function saveOffers(db: Db, source: SourceConfig, offers: RawOffer[
         category: o.category,
         segment: o.segment,
         temperature: o.temperature,
+        postedAt: o.postedAt,
         gtin: o.gtin,
         image: o.image,
       })))
@@ -63,6 +64,7 @@ export async function saveOffers(db: Db, source: SourceConfig, offers: RawOffer[
           category: sql`coalesce(excluded.category, ${products.category})`,
           segment: sql`coalesce(excluded.segment, ${products.segment})`,
           temperature: sql`coalesce(excluded.temperature, ${products.temperature})`,
+          postedAt: sql`coalesce(excluded.posted_at, ${products.postedAt})`,
           gtin: sql`coalesce(excluded.gtin, ${products.gtin})`,
         },
       })
