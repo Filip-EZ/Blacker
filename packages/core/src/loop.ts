@@ -1,4 +1,4 @@
-import { PC_PARTS } from './category';
+import { PC_FOCUS } from './category';
 import type { Settings } from './config';
 import type { Db } from './db';
 import { sendAlerts } from './alerts';
@@ -67,7 +67,7 @@ async function quickCycle(
   await verifyOffers(db, fast, http, settings, log, {
     limit: trackPerCycle,
     deals: false,
-    segments: PC_PARTS,
+    segments: PC_FOCUS,
     freshMs: settings.alerts.maxAgeHours * 3_600_000,
     recheckMs: trackEveryMinutes * 60_000,
     track: true,

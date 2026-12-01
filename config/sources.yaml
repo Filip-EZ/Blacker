@@ -23,16 +23,16 @@ settings:
 
   # Alerty push przez ntfy (temat w sekrecie NTFY_TOPIC). Każda oferta raz; ponownie, gdy cena spadnie o 3%+.
   alerts:
-    # Gorący podzespół: wątek Pepper z tyloma stopniami...
+    # Gorący podzespół albo rzecz z okolicy (zestaw PC, monitor, peryferia): wątek Pepper z tyloma stopniami...
     hotTemperature: 100
     # ...albo z tyloma, zanim minie fastMinutes od pojawienia się (szybko się nagrzewa).
     fastTemperature: 50
     fastMinutes: 60
     # Tylko wątki widziane pierwszy raz w ciągu tylu godzin.
     maxAgeHours: 12
-    # Podzespół w sklepie z takim realnym rabatem (względem Omnibus / naszej historii).
+    # Podzespół lub okolica w sklepie z takim realnym rabatem (względem Omnibus / naszej historii).
     minDiscountPct: 20
-    # Werdykt AI "super" (cała elektronika).
+    # Werdykt AI "super" (też tylko podzespoły i okolica).
     aiSuper: true
     maxPerCycle: 8
 
@@ -75,8 +75,10 @@ sources:
       - https://www.pepper.pl/rss/grupa/komputery-i-tablety
       - https://www.pepper.pl/rss/grupa/akcesoria-komputerowe
       - https://www.pepper.pl/rss/grupa/sprzet-dla-graczy
-      - https://www.pepper.pl/rss/grupa/smartfony
-      - https://www.pepper.pl/rss/grupa/tv
+      # Po Black Week (01.12.2026): podzespoły i ich okolica zamiast smartfonów i TV.
+      - https://www.pepper.pl/rss/grupa/dyski-twarde
+      - https://www.pepper.pl/rss/grupa/klawiatury
+      - https://www.pepper.pl/rss/grupa/myszki
       - https://www.pepper.pl/rss/grupa/elektronika
 
   # --- Duże sklepy ---

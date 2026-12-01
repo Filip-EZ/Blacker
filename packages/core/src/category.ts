@@ -11,6 +11,9 @@ export const PC_PARTS = [
   'Obudowy i chłodzenie',
 ] as const;
 
+/** PC parts and what sits right next to them: the scope of push alerts and young-thread tracking. */
+export const PC_FOCUS = [...PC_PARTS, 'Komputery PC', 'Monitory', 'Peryferia'] as const;
+
 export const OUTSIDE = 'Poza elektroniką';
 
 /** Fixed list shared by the keyword rules, the AI review and the dashboard filter. */
@@ -54,10 +57,10 @@ const RULES: [Category, RegExp][] = [
   rule('Dyski SSD i HDD', String.raw`obudow\p{L}* (?:\p{L}+ ){0,2}(?:dysk|ssd|hdd|m\.2|nvme)|dysk|ssd|hdd|nvme|m\.2(?![\p{N}])`),
   rule('Zasilacze', String.raw`zasilacz|psu(?![\p{L}])`),
   rule('Obudowy i chłodzenie', String.raw`obudow|chłodzeni|cooler|wentylator|chłodnic|aio(?![\p{L}])|pasta termo|termopad`),
-  rule('Peryferia', String.raw`klawiatur|mysz|podkładk|kamer[ay] internetow|webcam|drukark|skaner|pendrive|kart[ay] pamięci|micro ?sd|stacja dokując|hub usb|tablet graficzn|mikrofon|fotel gaming|biurko gaming`),
+  rule('Peryferia', String.raw`klawiatur|mysz|podkładk|kamer[ay] internetow|webcam|drukark|skaner|pendrive|kart[ay] pamięci|micro ?sd|stacja dokując|hub usb|tablet graficzn|mikrofon|fotel gaming|biurko gaming|headset|słuchawki (?:\p{L}+ )?(?:gaming|dla gracz)|głośniki komputerow`),
   rule('Sieć', String.raw`router|mesh|access point|switch (?:sieciow|ethernet|poe|gigabit|\d+-?port)|karta sieciow|modem|wzmacniacz (?:sygnału|wi-?fi)|wi-?fi \d|nas(?![\p{L}])`),
   rule('Smartfony, tablety i zegarki', String.raw`smartfon|telefon|iphone|galaxy (?:[sazm]\d|z ?fold|z ?flip|tab|watch)|pixel \d|redmi|poco [fxm]\d|oneplus|motorola|tablet|ipad|smartwatch|zegarek|apple watch|opask[ai] sportow|smartband`),
-  rule('TV i audio', String.raw`telewizor|tv(?![\p{L}])|soundbar|głośnik|słuchawk|headset|earbuds|airpods|kino domowe|projektor|amplituner|wzmacniacz|gramofon|odtwarzacz`),
+  rule('TV i audio', String.raw`telewizor|tv(?![\p{L}])|soundbar|głośnik|słuchawk|earbuds|airpods|kino domowe|projektor|amplituner|wzmacniacz|gramofon|odtwarzacz`),
   rule('Konsole i gry', String.raw`konsol|ps5|ps4|playstation|xbox|nintendo|switch 2|steam deck|pad(?![\p{L}])|kontroler|gra(?![\p{L}])|gry(?![\p{L}])|dualsense`),
   rule('Inna elektronika', String.raw`aparat|obiektyw|dron|gopro|kamer|powerbank|ładowark|kabel|przewód|czytnik|kindle|e-?book reader|hulajnog[ai] elektryczn|smart home|żarówk[ai] smart|stacja zasilania`),
 ];

@@ -1,5 +1,5 @@
 import { and, desc, eq, gt, gte, inArray, isNull, or, sql } from 'drizzle-orm';
-import { PC_PARTS } from './category';
+import { PC_FOCUS } from './category';
 import type { Settings } from './config';
 import type { Db } from './db';
 import { alerts, deals, priceSnapshots, products, shops, type AlertKind } from './db/schema';
@@ -70,7 +70,7 @@ export async function findAlerts(db: Db, settings: Settings): Promise<AlertCandi
   const now = Date.now();
   const sent = (kind: AlertKind) =>
     db.select({ productId: alerts.productId, price: alerts.price }).from(alerts).where(eq(alerts.kind, kind)).as(`sent_${kind}`);
-  const pcPart = inArray(sql`coalesce(${deals.aiCategory}, ${products.segment})`, [...PC_PARTS]);
+  const pcPart = inArray(sql`coalesce(${deals.aiCategory}, ${products.segment})`, [...PC_FOCUS]);
   const live = inArray(deals.status, ['new', 'starred']);
   const base = {
     productId: products.id,
@@ -98,7 +98,7 @@ export async function findAlerts(db: Db, settings: Settings): Promise<AlertCandi
     .where(and(
       isNull(hotSent.productId),
       isNull(products.goneAt),
-      inArray(sql`coalesce(${deals.aiCategory}, ${products.segment})`, [...PC_PARTS]),
+      inArray(sql`coalesce(${deals.aiCategory}, ${products.segment})`, [...PC_FOCUS]),
       // The real posting time: category feeds also list threads that are days old.
       gt(products.postedAt, new Date(now - a.maxAgeHours * 3_600_000)),
       or(
@@ -131,7 +131,7 @@ export async function findAlerts(db: Db, settings: Settings): Promise<AlertCandi
             // A discount only against the shop's own strikethrough price is not verified.
             sql`not ('no-baseline' = any(${deals.flags}))`,
           )
-          : eq(deals.aiVerdict, 'super'),
+          : and(pcPart, eq(deals.aiVerdict, 'super')),
       ))
       .orderBy(desc(deals.score))
       .limit(a.maxPerCycle);

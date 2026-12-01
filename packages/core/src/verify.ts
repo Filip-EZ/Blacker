@@ -1,6 +1,6 @@
 import { and, desc, eq, gt, inArray, isNull, lt, ne, notExists, notInArray, or, sql } from 'drizzle-orm';
 import { adapters } from './adapters';
-import { OUTSIDE, PC_PARTS, type Category } from './category';
+import { OUTSIDE, PC_FOCUS, type Category } from './category';
 import type { Settings } from './config';
 import type { Db } from './db';
 import { alerts, deals, priceSnapshots, products, shops } from './db/schema';
@@ -103,7 +103,7 @@ export async function verifyOffers(
       ))
       .orderBy(
         sql`${products.checkedAt} is null desc`,
-        sql`${inArray(products.segment, [...PC_PARTS])} desc`,
+        sql`${inArray(products.segment, [...PC_FOCUS])} desc`,
         sql`coalesce(${products.postedAt}, ${products.firstSeen}) desc`,
       )
       .limit(room)
